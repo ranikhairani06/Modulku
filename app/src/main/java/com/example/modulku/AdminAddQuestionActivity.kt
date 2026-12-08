@@ -64,14 +64,15 @@ class AdminAddQuestionActivity : AppCompatActivity() {
 
         if (existingQuizId > 0) {
             etExerciseName.setText(intent.getStringExtra("EXISTING_QUIZ_TITLE") ?: "")
-            etExerciseName.isEnabled = false
+            setFieldReadOnly(etExerciseName)
             etSubmaterial.setText(
                 intent.getStringExtra("EXISTING_QUIZ_DESCRIPTION")?.takeIf { it.isNotBlank() }
                     ?: materialTitle.ifBlank { subjectName }
             )
-            etSubmaterial.isEnabled = false
+            setFieldReadOnly(etSubmaterial)
         } else if (materialTitle.isNotEmpty()) {
             etSubmaterial.setText(materialTitle)
+            setFieldReadOnly(etSubmaterial)
         }
 
         findViewById<View>(R.id.btnBack).setOnClickListener { finish() }
@@ -244,6 +245,15 @@ class AdminAddQuestionActivity : AppCompatActivity() {
                 restoreSaveButton()
             }
         }
+    }
+
+    private fun setFieldReadOnly(editText: EditText) {
+        editText.isEnabled = false
+        editText.isFocusable = false
+        editText.isFocusableInTouchMode = false
+        editText.isClickable = false
+        editText.setBackgroundResource(R.drawable.bg_input_readonly)
+        editText.setTextColor(Color.rgb(85, 89, 101))
     }
 
     private fun restoreSaveButton() {

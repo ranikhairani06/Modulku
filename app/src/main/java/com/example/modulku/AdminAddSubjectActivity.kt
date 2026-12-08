@@ -3,9 +3,7 @@ package com.example.modulku
 import android.graphics.Color
 import android.os.Bundle
 import android.view.View
-import android.widget.ArrayAdapter
 import android.widget.EditText
-import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -18,9 +16,11 @@ import kotlinx.coroutines.launch
 
 class AdminAddSubjectActivity : AppCompatActivity() {
 
-    private lateinit var spinnerCategory: Spinner
+    private lateinit var tvCategoryLabel: TextView
+    private lateinit var tvCategory: TextView
     private lateinit var etSubjectName: EditText
     private lateinit var btnSaveSubject: TextView
+    private var preselectedCategoryName: String = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,12 +33,21 @@ class AdminAddSubjectActivity : AppCompatActivity() {
         window.navigationBarColor = Color.BLACK
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
 
-        spinnerCategory = findViewById(R.id.spinnerCategory)
+        preselectedCategoryName = intent.getStringExtra("CATEGORY_NAME").orEmpty().trim()
+
+        tvCategoryLabel = findViewById(R.id.tvCategoryLabel)
+        tvCategory = findViewById(R.id.tvCategory)
         etSubjectName = findViewById(R.id.etSubjectName)
         btnSaveSubject = findViewById(R.id.btnSaveSubject)
 
-        setupCategorySpinner(listOf("Umum (berlaku untuk semua kategori)"))
-        loadCategoriesForSpinner()
+        if (preselectedCategoryName.isNotBlank()) {
+            tvCategoryLabel.visibility = View.VISIBLE
+            tvCategory.visibility = View.VISIBLE
+            tvCategory.text = preselectedCategoryName
+        } else {
+            tvCategoryLabel.visibility = View.GONE
+            tvCategory.visibility = View.GONE
+        }
 
         findViewById<View>(R.id.btnBack).setOnClickListener { finish() }
 
@@ -50,28 +59,6 @@ class AdminAddSubjectActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         SessionGuard.ensureAdmin(this)
-    }
-
-    private fun setupCategorySpinner(items: List<String>) {
-        val adapter = ArrayAdapter(
-            this,
-            android.R.layout.simple_spinner_item,
-            items
-        )
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        spinnerCategory.adapter = adapter
-    }
-
-    private fun loadCategoriesForSpinner() {
-        lifecycleScope.launch {
-            val res = runCatching { RetrofitClient.apiService.getCategories(all = 1) }.getOrNull()
-            if (res != null && res.isSuccessful && res.body() != null) {
-                val names = res.body()!!.data.map { it.name }
-                if (names.isNotEmpty()) {
-                    setupCategorySpinner(listOf("Umum (semua kategori)") + names)
-                }
-            }
-        }
     }
 
     private fun saveSubject() {

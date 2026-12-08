@@ -1,5 +1,6 @@
 package com.example.modulku
 
+import com.example.modulku.data.local.SessionManager
 import com.example.modulku.data.model.AdminDashboardResponse
 import com.example.modulku.data.model.Category
 import com.example.modulku.data.model.ForgotPasswordRequest
@@ -490,5 +491,28 @@ class ModulKuModelsAndNetworkTest {
         assertNull(DetailMaterialActivity.resolveValidMediaUrl("/storage/"))
         assertNull(DetailMaterialActivity.resolveValidMediaUrl("http://bad host/a.pdf"))
         assertNull(DetailMaterialActivity.resolveValidMediaUrl("#"))
+    }
+
+    @Test
+    fun sessionManager_sessionExpiresAfterExactlyOneWeek() {
+        val oneWeekMs = 7L * 24L * 60L * 60L * 1000L
+        assertEquals(oneWeekMs, SessionManager.SESSION_DURATION_MS)
+
+        val loginTime = 1_700_000_000_000L
+        val expiresAt = SessionManager.calculateSessionExpiry(loginTime)
+        assertEquals(loginTime + oneWeekMs, expiresAt)
+
+        // Masih aktif tepat setelah login dan 1 ms sebelum 1 minggu
+        assertTrue(SessionManager.isSessionValid("1|token", expiresAt, loginTime))
+        assertTrue(SessionManager.isSessionValid("1|token", expiresAt, expiresAt - 1L))
+
+        // Expired tepat setelah 1 minggu berlalu
+        assertFalse(SessionManager.isSessionValid("1|token", expiresAt, expiresAt))
+        assertFalse(SessionManager.isSessionValid("1|token", expiresAt, expiresAt + 1000L))
+
+        // Tidak valid jika token kosong atau expiresAt <= 0
+        assertFalse(SessionManager.isSessionValid(null, expiresAt, loginTime))
+        assertFalse(SessionManager.isSessionValid("   ", expiresAt, loginTime))
+        assertFalse(SessionManager.isSessionValid("1|token", 0L, loginTime))
     }
 }

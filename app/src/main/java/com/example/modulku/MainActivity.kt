@@ -30,12 +30,15 @@ class MainActivity : AppCompatActivity() {
                     val user = response.body()!!.user
                     SessionManager.saveUser(user)
                     navigateByRole(user.role, clearInvalidOnUnknown = true)
-                } else {
+                } else if (response.code() == 401) {
                     SessionManager.clearSession()
                     navigateTo(LoginActivity::class.java)
+                } else {
+                    // Server error sementara (5xx/429): pertahankan sesi aktif 1 minggu
+                    navigateByRole(SessionManager.getRole(), clearInvalidOnUnknown = false)
                 }
             } catch (_: Exception) {
-                // Jika offline tetapi sudah pernah login, izinkan masuk sesuai role tersimpan
+                // Jika offline tetapi sesi 1 minggu masih aktif, izinkan masuk sesuai role tersimpan
                 navigateByRole(SessionManager.getRole(), clearInvalidOnUnknown = false)
             }
         }

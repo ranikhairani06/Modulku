@@ -96,11 +96,11 @@
                         android:paddingEnd="8dp"
                         android:text="Kelas 8"
                         android:textSize="14sp"
-                        android:textColor="#202127"
+                        android:textColor="#555965"
                         android:fontFamily="@font/poppins_regular"
-                        android:background="@drawable/bg_input"
-                        android:clickable="true"
-                        android:focusable="true"
+                        android:background="@drawable/bg_input_readonly"
+                        android:clickable="false"
+                        android:focusable="false"
                         android:layout_marginTop="6dp" />
 
                 </LinearLayout>
@@ -129,11 +129,11 @@
                         android:paddingEnd="8dp"
                         android:text="Matematika"
                         android:textSize="14sp"
-                        android:textColor="#202127"
+                        android:textColor="#555965"
                         android:fontFamily="@font/poppins_regular"
-                        android:background="@drawable/bg_input"
-                        android:clickable="true"
-                        android:focusable="true"
+                        android:background="@drawable/bg_input_readonly"
+                        android:clickable="false"
+                        android:focusable="false"
                         android:layout_marginTop="6dp" />
 
                 </LinearLayout>

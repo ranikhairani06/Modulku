@@ -65,7 +65,11 @@ class AdminAddMaterialActivity : AppCompatActivity() {
     private var selectedCategory: Category? = null
     private var selectedSubject: Subject? = null
     private var preferredCategoryId = -1
+    private var preferredCategoryName = ""
     private var preferredSubjectId = -1
+    private var preferredSubjectName = ""
+    private var lockCategorySelection = false
+    private var lockSubjectSelection = false
 
     private val pdfPicker =
         registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -149,10 +153,21 @@ class AdminAddMaterialActivity : AppCompatActivity() {
 
         editingMaterialId = intent.getIntExtra("MATERIAL_ID", -1)
         preferredCategoryId = intent.getIntExtra("CATEGORY_ID", -1)
+        preferredCategoryName = intent.getStringExtra("CATEGORY_NAME").orEmpty().trim()
         preferredSubjectId = intent.getIntExtra("SUBJECT_ID", -1)
+        preferredSubjectName = intent.getStringExtra("SUBJECT_NAME").orEmpty().trim()
 
-        tvCategory.text = intent.getStringExtra("CATEGORY_NAME") ?: "Pilih kategori"
-        tvSubject.text = intent.getStringExtra("SUBJECT_NAME") ?: "Pilih mapel"
+        lockCategorySelection = preferredCategoryId > 0
+        lockSubjectSelection = preferredSubjectId > 0
+
+        tvCategory.text = preferredCategoryName.ifBlank { "Pilih kategori" }
+        tvSubject.text = preferredSubjectName.ifBlank { "Pilih mapel" }
+        if (preferredCategoryId > 0) {
+            selectedCategory = Category(id = preferredCategoryId, name = preferredCategoryName.ifBlank { "Kategori #$preferredCategoryId" })
+        }
+        if (preferredSubjectId > 0) {
+            selectedSubject = Subject(id = preferredSubjectId, name = preferredSubjectName.ifBlank { "Mapel #$preferredSubjectId" })
+        }
         if (editingMaterialId > 0) {
             btnSaveMaterial.text = "Perbarui Materi"
         }
@@ -166,36 +181,58 @@ class AdminAddMaterialActivity : AppCompatActivity() {
 
         findViewById<View>(R.id.btnBack).setOnClickListener { finish() }
 
-        tvCategory.setOnClickListener {
-            if (categories.isEmpty()) {
-                Toast.makeText(this, "Daftar kategori belum dimuat.", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-            val labels = categories.map { it.name }.toTypedArray()
-            AlertDialog.Builder(this)
-                .setTitle("Pilih Kategori")
-                .setItems(labels) { _, which ->
-                    selectedCategory = categories[which]
-                    tvCategory.text = selectedCategory!!.name
+        if (lockCategorySelection) {
+            tvCategory.isClickable = false
+            tvCategory.isFocusable = false
+            tvCategory.setBackgroundResource(R.drawable.bg_input_readonly)
+            tvCategory.setTextColor(Color.rgb(85, 89, 101))
+        } else {
+            tvCategory.isClickable = true
+            tvCategory.isFocusable = true
+            tvCategory.setBackgroundResource(R.drawable.bg_input)
+            tvCategory.setTextColor(Color.rgb(32, 33, 39))
+            tvCategory.setOnClickListener {
+                if (categories.isEmpty()) {
+                    Toast.makeText(this, "Daftar kategori belum dimuat.", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
                 }
-                .setNegativeButton("Batal", null)
-                .show()
+                val labels = categories.map { it.name }.toTypedArray()
+                AlertDialog.Builder(this)
+                    .setTitle("Pilih Kategori")
+                    .setItems(labels) { _, which ->
+                        selectedCategory = categories[which]
+                        tvCategory.text = selectedCategory!!.name
+                    }
+                    .setNegativeButton("Batal", null)
+                    .show()
+            }
         }
 
-        tvSubject.setOnClickListener {
-            if (subjects.isEmpty()) {
-                Toast.makeText(this, "Daftar mata pelajaran belum dimuat.", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-            val labels = subjects.map { it.name }.toTypedArray()
-            AlertDialog.Builder(this)
-                .setTitle("Pilih Mata Pelajaran")
-                .setItems(labels) { _, which ->
-                    selectedSubject = subjects[which]
-                    tvSubject.text = selectedSubject!!.name
+        if (lockSubjectSelection) {
+            tvSubject.isClickable = false
+            tvSubject.isFocusable = false
+            tvSubject.setBackgroundResource(R.drawable.bg_input_readonly)
+            tvSubject.setTextColor(Color.rgb(85, 89, 101))
+        } else {
+            tvSubject.isClickable = true
+            tvSubject.isFocusable = true
+            tvSubject.setBackgroundResource(R.drawable.bg_input)
+            tvSubject.setTextColor(Color.rgb(32, 33, 39))
+            tvSubject.setOnClickListener {
+                if (subjects.isEmpty()) {
+                    Toast.makeText(this, "Daftar mata pelajaran belum dimuat.", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
                 }
-                .setNegativeButton("Batal", null)
-                .show()
+                val labels = subjects.map { it.name }.toTypedArray()
+                AlertDialog.Builder(this)
+                    .setTitle("Pilih Mata Pelajaran")
+                    .setItems(labels) { _, which ->
+                        selectedSubject = subjects[which]
+                        tvSubject.text = selectedSubject!!.name
+                    }
+                    .setNegativeButton("Batal", null)
+                    .show()
+            }
         }
 
         findViewById<View>(R.id.btnUploadFile).setOnClickListener {
@@ -260,9 +297,14 @@ class AdminAddMaterialActivity : AppCompatActivity() {
                 val catRes = RetrofitClient.apiService.getCategories(all = 1)
                 if (catRes.isSuccessful && catRes.body() != null) {
                     categories = catRes.body()!!.data
-                    selectedCategory = categories.firstOrNull { it.id == preferredCategoryId }
-                        ?: categories.firstOrNull()
-                    selectedCategory?.let { tvCategory.text = it.name }
+                    val matchedCategory = categories.firstOrNull { it.id == preferredCategoryId }
+                    if (matchedCategory != null) {
+                        selectedCategory = matchedCategory
+                        tvCategory.text = matchedCategory.name
+                    } else if (!lockCategorySelection) {
+                        selectedCategory = categories.firstOrNull()
+                        selectedCategory?.let { tvCategory.text = it.name }
+                    }
                 } else if (ApiErrorParser.handleUnauthorizedIfNeeded(this@AdminAddMaterialActivity, catRes)) {
                     return@launch
                 }
@@ -270,9 +312,14 @@ class AdminAddMaterialActivity : AppCompatActivity() {
                 val subjRes = RetrofitClient.apiService.getSubjects(all = 1)
                 if (subjRes.isSuccessful && subjRes.body() != null) {
                     subjects = subjRes.body()!!.data
-                    selectedSubject = subjects.firstOrNull { it.id == preferredSubjectId }
-                        ?: subjects.firstOrNull()
-                    selectedSubject?.let { tvSubject.text = it.name }
+                    val matchedSubject = subjects.firstOrNull { it.id == preferredSubjectId }
+                    if (matchedSubject != null) {
+                        selectedSubject = matchedSubject
+                        tvSubject.text = matchedSubject.name
+                    } else if (!lockSubjectSelection) {
+                        selectedSubject = subjects.firstOrNull()
+                        selectedSubject?.let { tvSubject.text = it.name }
+                    }
                 } else if (ApiErrorParser.handleUnauthorizedIfNeeded(this@AdminAddMaterialActivity, subjRes)) {
                     return@launch
                 }

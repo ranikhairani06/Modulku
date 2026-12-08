@@ -2,10 +2,12 @@ package com.example.modulku.data.local
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.example.modulku.data.model.Category
 import com.example.modulku.data.model.LoginResponse
 import com.example.modulku.data.model.UserData
 import com.example.modulku.data.remote.RetrofitClient
 import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 
 data class LastOpenedMaterial(
     val materialId: Int,
@@ -22,14 +24,18 @@ data class LastOpenedMaterial(
 
 object SessionManager {
 
+    const val SESSION_DURATION_MS: Long = 7L * 24L * 60L * 60L * 1000L
+
     private const val PREF_NAME = "modulku_session"
     private const val KEY_TOKEN = "token"
+    private const val KEY_SESSION_EXPIRES_AT = "session_expires_at"
     private const val KEY_USER_ID = "user_id"
     private const val KEY_NAME = "name"
     private const val KEY_EMAIL = "email"
     private const val KEY_ROLE = "role"
     private const val KEY_AVATAR = "avatar"
     private const val KEY_AVATAR_FULL_URL = "avatar_full_url"
+    private const val KEY_CACHED_CATEGORIES = "cached_categories_v1"
 
     private lateinit var prefs: SharedPreferences
     private val gson = Gson()
@@ -42,11 +48,22 @@ object SessionManager {
 
     fun isInitialized(): Boolean = ::prefs.isInitialized
 
-    fun saveLogin(loginResponse: LoginResponse) {
+    fun calculateSessionExpiry(nowMs: Long = System.currentTimeMillis()): Long =
+        nowMs + SESSION_DURATION_MS
+
+    fun isSessionValid(
+        token: String?,
+        expiresAtMs: Long,
+        nowMs: Long = System.currentTimeMillis()
+    ): Boolean = !token.isNullOrBlank() && expiresAtMs > 0L && nowMs < expiresAtMs
+
+    fun saveLogin(loginResponse: LoginResponse, nowMs: Long = System.currentTimeMillis()) {
         if (!::prefs.isInitialized) return
+        val expiresAt = calculateSessionExpiry(nowMs)
         prefs.edit()
             .putString(KEY_TOKEN, loginResponse.token)
-            .apply()
+            .putLong(KEY_SESSION_EXPIRES_AT, expiresAt)
+            .commit()
         saveUser(loginResponse.user)
     }
 
@@ -71,7 +88,7 @@ object SessionManager {
             editor.putString(KEY_AVATAR_FULL_URL, resolvedAvatarUrl)
         }
 
-        editor.apply()
+        editor.commit()
     }
 
     fun getToken(): String? = if (::prefs.isInitialized) prefs.getString(KEY_TOKEN, null) else null
@@ -98,7 +115,37 @@ object SessionManager {
 
     fun isSiswa(): Boolean = getRole() == "siswa"
 
-    fun isLoggedIn(): Boolean = !getToken().isNullOrBlank()
+    fun getSessionExpiresAt(): Long =
+        if (::prefs.isInitialized) prefs.getLong(KEY_SESSION_EXPIRES_AT, 0L) else 0L
+
+    fun isSessionExpired(nowMs: Long = System.currentTimeMillis()): Boolean {
+        if (!::prefs.isInitialized) return true
+        val token = getToken()
+        if (token.isNullOrBlank()) return true
+
+        val savedExpiry = prefs.getLong(KEY_SESSION_EXPIRES_AT, 0L)
+        if (savedExpiry <= 0L) {
+            val migratedExpiry = calculateSessionExpiry(nowMs)
+            prefs.edit().putLong(KEY_SESSION_EXPIRES_AT, migratedExpiry).apply()
+            return false
+        }
+        return !isSessionValid(token, savedExpiry, nowMs)
+    }
+
+    fun isLoggedIn(nowMs: Long = System.currentTimeMillis()): Boolean =
+        !getToken().isNullOrBlank() && !isSessionExpired(nowMs)
+
+    fun saveCachedCategories(categories: List<Category>) {
+        if (!::prefs.isInitialized) return
+        prefs.edit().putString(KEY_CACHED_CATEGORIES, gson.toJson(categories)).apply()
+    }
+
+    fun getCachedCategories(): List<Category> {
+        if (!::prefs.isInitialized) return emptyList()
+        val raw = prefs.getString(KEY_CACHED_CATEGORIES, null) ?: return emptyList()
+        val type = object : TypeToken<List<Category>>() {}.type
+        return runCatching { gson.fromJson<List<Category>>(raw, type) }.getOrNull() ?: emptyList()
+    }
 
     fun getInitials(): String {
         val parts = getName().trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
@@ -127,6 +174,7 @@ object SessionManager {
         val uid = getUserId()
         prefs.edit()
             .remove(KEY_TOKEN)
+            .remove(KEY_SESSION_EXPIRES_AT)
             .remove(KEY_USER_ID)
             .remove(KEY_NAME)
             .remove(KEY_EMAIL)
@@ -144,6 +192,6 @@ object SessionManager {
             .remove("cohort_year")
             .remove("teacher_id")
             .remove("employee_no")
-            .apply()
+            .commit()
     }
 }

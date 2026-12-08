@@ -40,7 +40,7 @@ class AdminHomeActivity : AppCompatActivity() {
         }
 
         findViewById<View>(R.id.cardKelolaMataPelajaran).setOnClickListener {
-            startActivity(Intent(this, AdminManageSubjectActivity::class.java))
+            startActivity(Intent(this, AdminManageSubjectCategoryActivity::class.java))
         }
 
         findViewById<View>(R.id.cardKelolaMateri).setOnClickListener {

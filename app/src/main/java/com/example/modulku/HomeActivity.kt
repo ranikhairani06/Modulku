@@ -3,11 +3,15 @@ package com.example.modulku
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
+import android.text.TextUtils
+import android.view.Gravity
 import android.view.View
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.res.ResourcesCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.modulku.data.local.SessionGuard
 import com.example.modulku.data.local.SessionManager
@@ -24,9 +28,11 @@ class HomeActivity : AppCompatActivity() {
     private lateinit var tvHomeAvatar: TextView
     private lateinit var tvLastOpenedTitle: TextView
     private lateinit var tvLastOpenedSubtitle: TextView
+    private lateinit var categoryContainer: LinearLayout
 
     private var categories: List<Category> = emptyList()
     private var dashboardData: SiswaDashboardData? = null
+    private var hasLoadedCategoriesFromServer = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -43,15 +49,13 @@ class HomeActivity : AppCompatActivity() {
         tvHomeAvatar = findViewById(R.id.tvHomeAvatar)
         tvLastOpenedTitle = findViewById(R.id.tvLastOpenedTitle)
         tvLastOpenedSubtitle = findViewById(R.id.tvLastOpenedSubtitle)
+        categoryContainer = findViewById(R.id.categoryContainer)
 
         bindHeaderFromSession()
         bindLastOpened()
 
-        findViewById<View>(R.id.cardKelas7).setOnClickListener { openSubjects("Kelas 7") }
-        findViewById<View>(R.id.cardKelas8).setOnClickListener { openSubjects("Kelas 8") }
-        findViewById<View>(R.id.cardKelas9).setOnClickListener { openSubjects("Kelas 9") }
-        findViewById<View>(R.id.cardOlimpiade).setOnClickListener { openSubjects("Olimpiade") }
-        findViewById<View>(R.id.cardTKA).setOnClickListener { openSubjects("TKA") }
+        categories = SessionManager.getCachedCategories()
+        renderCategories()
 
         tvHomeAvatar.setOnClickListener { showBookmarksAndProgressMenu() }
 
@@ -92,13 +96,116 @@ class HomeActivity : AppCompatActivity() {
         loadHomeData()
     }
 
-    private fun openSubjects(categoryName: String) {
-        val matched = findCategoryByName(categories, categoryName)
+    private fun openSubjects(category: Category) {
         startActivity(Intent(this, SubjectsActivity::class.java).apply {
-            putExtra("CATEGORY_ID", matched?.id ?: -1)
-            putExtra("CATEGORY_NAME", matched?.name ?: categoryName)
+            putExtra("CATEGORY_ID", category.id)
+            putExtra("CATEGORY_NAME", category.name)
         })
     }
+
+    private fun renderCategories() {
+        categoryContainer.removeAllViews()
+
+        if (categories.isEmpty()) {
+            val emptyCard = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(16), dp(16), dp(16), dp(16))
+                background = getDrawable(R.drawable.bg_home_card)
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+            }
+            val emptyTv = TextView(this).apply {
+                text = if (hasLoadedCategoriesFromServer) {
+                    "Belum ada kategori tersedia."
+                } else {
+                    "Memuat daftar kategori..."
+                }
+                textSize = 14f
+                setTextColor(Color.rgb(85, 89, 101))
+                typeface = ResourcesCompat.getFont(this@HomeActivity, R.font.poppins_regular)
+            }
+            emptyCard.addView(emptyTv)
+            categoryContainer.addView(emptyCard)
+            return
+        }
+
+        val rows = categories.chunked(2)
+        rows.forEachIndexed { rowIndex, rowItems ->
+            val topMarginPx = if (rowIndex == 0) 0 else dp(16)
+            if (rowItems.size == 1) {
+                val card = buildCategoryCard(rowItems[0]).apply {
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        dp(88)
+                    ).apply { topMargin = topMarginPx }
+                }
+                categoryContainer.addView(card)
+            } else {
+                val rowLayout = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { topMargin = topMarginPx }
+                }
+
+                val leftCard = buildCategoryCard(rowItems[0]).apply {
+                    layoutParams = LinearLayout.LayoutParams(0, dp(88), 1f).apply {
+                        marginEnd = dp(8)
+                    }
+                }
+                val rightCard = buildCategoryCard(rowItems[1]).apply {
+                    layoutParams = LinearLayout.LayoutParams(0, dp(88), 1f).apply {
+                        marginStart = dp(8)
+                    }
+                }
+
+                rowLayout.addView(leftCard)
+                rowLayout.addView(rightCard)
+                categoryContainer.addView(rowLayout)
+            }
+        }
+    }
+
+    private fun buildCategoryCard(category: Category): LinearLayout {
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(16), dp(16), dp(16), dp(16))
+            background = getDrawable(R.drawable.bg_home_card)
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { openSubjects(category) }
+        }
+
+        val icon = TextView(this).apply {
+            text = "▣"
+            textSize = 22f
+            setTextColor(Color.rgb(23, 25, 31))
+        }
+
+        val nameTv = TextView(this).apply {
+            text = category.name
+            textSize = 16f
+            setTextColor(Color.rgb(32, 33, 39))
+            typeface = ResourcesCompat.getFont(this@HomeActivity, R.font.poppins_semibold)
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(4) }
+        }
+
+        card.addView(icon)
+        card.addView(nameTv)
+        return card
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     companion object {
         internal fun findCategoryByName(categories: List<Category>, targetName: String): Category? {
@@ -141,15 +248,29 @@ class HomeActivity : AppCompatActivity() {
                 } else if (ApiErrorParser.handleUnauthorizedIfNeeded(this@HomeActivity, dashRes)) {
                     return@launch
                 }
+            } catch (_: Exception) {
+                // Tetap tampilkan cache lokal jika offline
+            }
 
+            try {
                 val catRes = RetrofitClient.apiService.getCategories(all = 1)
                 if (catRes.isSuccessful && catRes.body() != null) {
                     categories = catRes.body()!!.data
+                    hasLoadedCategoriesFromServer = true
+                    SessionManager.saveCachedCategories(categories)
+                    renderCategories()
                 } else if (ApiErrorParser.handleUnauthorizedIfNeeded(this@HomeActivity, catRes)) {
                     return@launch
+                } else if (categories.isEmpty()) {
+                    hasLoadedCategoriesFromServer = true
+                    renderCategories()
                 }
             } catch (_: Exception) {
                 // Tetap tampilkan cache lokal jika offline
+                if (categories.isEmpty()) {
+                    hasLoadedCategoriesFromServer = true
+                    renderCategories()
+                }
             }
         }
     }

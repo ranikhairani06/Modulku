@@ -386,8 +386,12 @@ class AdminQuestionBankActivity : AppCompatActivity() {
             setText(quiz.title)
         }
         val etDesc = EditText(this).apply {
-            hint = "Deskripsi (opsional)"
-            setText(quiz.description.orEmpty())
+            hint = "Submateri / Deskripsi"
+            setText(quiz.description?.takeIf { it.isNotBlank() } ?: materialTitle)
+            if (materialTitle.isNotEmpty()) {
+                isEnabled = false
+                isFocusable = false
+            }
         }
         val etDuration = EditText(this).apply {
             hint = "Durasi menit (kosongkan jika tanpa batas)"

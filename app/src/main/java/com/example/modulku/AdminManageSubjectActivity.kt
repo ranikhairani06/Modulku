@@ -21,7 +21,11 @@ import kotlinx.coroutines.launch
 class AdminManageSubjectActivity : AppCompatActivity() {
 
     private lateinit var subjectContainer: LinearLayout
+    private lateinit var tvSelectedCategory: TextView
     private val subjects = mutableListOf<Subject>()
+    private var materialCountBySubject: Map<Int, Int> = emptyMap()
+    private var categoryId = -1
+    private var categoryName = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -34,12 +38,24 @@ class AdminManageSubjectActivity : AppCompatActivity() {
 
         setContentView(R.layout.activity_admin_manage_subject)
 
+        categoryId = intent.getIntExtra("CATEGORY_ID", -1)
+        categoryName = intent.getStringExtra("CATEGORY_NAME").orEmpty().trim()
+
         subjectContainer = findViewById(R.id.subjectContainer)
+        tvSelectedCategory = findViewById(R.id.tvSelectedCategory)
+
+        if (categoryName.isNotBlank()) {
+            tvSelectedCategory.text = "Kategori: $categoryName"
+            tvSelectedCategory.visibility = View.VISIBLE
+        }
 
         findViewById<View>(R.id.btnBack).setOnClickListener { finish() }
 
         findViewById<View>(R.id.btnAddSubject).setOnClickListener {
-            startActivity(Intent(this, AdminAddSubjectActivity::class.java))
+            startActivity(Intent(this, AdminAddSubjectActivity::class.java).apply {
+                if (categoryId > 0) putExtra("CATEGORY_ID", categoryId)
+                if (categoryName.isNotBlank()) putExtra("CATEGORY_NAME", categoryName)
+            })
         }
 
         loadSubjects()
@@ -60,6 +76,19 @@ class AdminManageSubjectActivity : AppCompatActivity() {
                 if (res.isSuccessful && res.body() != null) {
                     subjects.clear()
                     subjects.addAll(res.body()!!.data)
+
+                    val counts = mutableMapOf<Int, Int>()
+                    if (categoryId > 0) {
+                        val matRes = runCatching {
+                            RetrofitClient.apiService.getMaterials(categoryId = categoryId, perPage = 100)
+                        }.getOrNull()
+                        if (matRes != null && matRes.isSuccessful && matRes.body() != null) {
+                            matRes.body()!!.data.forEach { material ->
+                                counts[material.subjectId] = (counts[material.subjectId] ?: 0) + 1
+                            }
+                        }
+                    }
+                    materialCountBySubject = counts
                     renderSubjects()
                 } else {
                     if (ApiErrorParser.handleUnauthorizedIfNeeded(this@AdminManageSubjectActivity, res)) return@launch
@@ -100,8 +129,13 @@ class AdminManageSubjectActivity : AppCompatActivity() {
             )
 
             card.findViewById<TextView>(R.id.tvSubjectName).text = subject.name
-            card.findViewById<TextView>(R.id.tvSubjectDescription).text =
+            val descriptionText = if (categoryId > 0 && categoryName.isNotBlank()) {
+                val countInCategory = materialCountBySubject[subject.id] ?: 0
+                "$countInCategory materi di $categoryName · ${subject.quizzesCount ?: 0} kuis"
+            } else {
                 "${subject.materialsCount ?: 0} materi · ${subject.quizzesCount ?: 0} kuis"
+            }
+            card.findViewById<TextView>(R.id.tvSubjectDescription).text = descriptionText
 
             card.setOnClickListener {
                 showEditSubjectDialog(subject)
