@@ -29,6 +29,7 @@ class QuestionBankActivity : AppCompatActivity() {
     private var subjectId = -1
     private var subjectName = "Mata Pelajaran"
     private var materialTitle = "Latihan Soal"
+    private var filterMaterialTitle = ""
     private var preferredQuizId = -1
     private val extraCards = mutableListOf<View>()
 
@@ -45,7 +46,8 @@ class QuestionBankActivity : AppCompatActivity() {
 
         subjectId = intent.getIntExtra("SUBJECT_ID", -1)
         subjectName = intent.getStringExtra("SUBJECT_NAME") ?: "Mata Pelajaran"
-        materialTitle = intent.getStringExtra("MATERIAL_TITLE") ?: subjectName
+        filterMaterialTitle = intent.getStringExtra("MATERIAL_TITLE")?.trim().orEmpty()
+        materialTitle = filterMaterialTitle.ifEmpty { subjectName }
         preferredQuizId = intent.getIntExtra("QUIZ_ID", -1)
 
         questionBankListContainer = findViewById(R.id.questionBankListContainer)
@@ -103,12 +105,19 @@ class QuestionBankActivity : AppCompatActivity() {
                 )
                 if (res.isSuccessful && res.body() != null) {
                     val quizzes = res.body()!!.data
-                    val ordered = if (preferredQuizId > 0) {
-                        val preferred = quizzes.filter { it.id == preferredQuizId }
-                        val rest = quizzes.filter { it.id != preferredQuizId }
-                        preferred + rest
+                    val filtered = if (preferredQuizId <= 0 && filterMaterialTitle.isNotEmpty()) {
+                        quizzes.filter { quiz ->
+                            quiz.description?.trim().equals(filterMaterialTitle, ignoreCase = true)
+                        }
                     } else {
                         quizzes
+                    }
+                    val ordered = if (preferredQuizId > 0) {
+                        val preferred = filtered.filter { it.id == preferredQuizId }
+                        val rest = filtered.filter { it.id != preferredQuizId }
+                        preferred + rest
+                    } else {
+                        filtered
                     }
                     renderQuizzes(ordered)
                 } else {
@@ -128,9 +137,15 @@ class QuestionBankActivity : AppCompatActivity() {
         if (quizzes.isEmpty()) {
             cardPackageTemplate.visibility = View.VISIBLE
             tvPackageTitle.text = "Belum ada kuis"
-            tvPackageMeta.text = "Admin belum menambahkan kuis untuk mata pelajaran ini"
+            tvPackageMeta.text = if (filterMaterialTitle.isNotEmpty()) {
+                "Belum ada latihan soal untuk materi $filterMaterialTitle"
+            } else {
+                "Admin belum menambahkan kuis untuk mata pelajaran ini"
+            }
+            btnStartPractice.text = "Belum Ada Soal"
             btnStartPractice.isEnabled = false
             btnStartPractice.alpha = 0.5f
+            btnStartPractice.setOnClickListener(null)
             return
         }
 

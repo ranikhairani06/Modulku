@@ -13,7 +13,6 @@ import androidx.core.content.res.ResourcesCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.modulku.data.local.SessionGuard
 import com.example.modulku.data.model.Material
-import com.example.modulku.data.model.Quiz
 import com.example.modulku.data.remote.ApiErrorParser
 import com.example.modulku.data.remote.RetrofitClient
 import kotlinx.coroutines.launch
@@ -69,7 +68,7 @@ class SubtopicsActivity : AppCompatActivity() {
         findViewById<View>(R.id.cardLingkaran).visibility = View.GONE
 
         if (subjectId > 0) {
-            loadMaterialsAndQuizzes()
+            loadMaterials()
         } else {
             Toast.makeText(this, "ID mata pelajaran tidak valid.", Toast.LENGTH_SHORT).show()
         }
@@ -79,11 +78,11 @@ class SubtopicsActivity : AppCompatActivity() {
         super.onResume()
         if (!SessionGuard.ensureSiswa(this)) return
         if (subjectId > 0) {
-            loadMaterialsAndQuizzes()
+            loadMaterials()
         }
     }
 
-    private fun loadMaterialsAndQuizzes() {
+    private fun loadMaterials() {
         lifecycleScope.launch {
             try {
                 val matRes = RetrofitClient.apiService.getMaterials(
@@ -97,24 +96,15 @@ class SubtopicsActivity : AppCompatActivity() {
                     return@launch
                 }
 
-                val quizRes = RetrofitClient.apiService.getQuizzes(
-                    subjectId = subjectId,
-                    perPage = 100
-                )
-                if (!quizRes.isSuccessful && ApiErrorParser.handleUnauthorizedIfNeeded(this@SubtopicsActivity, quizRes)) {
-                    return@launch
-                }
-
                 val materials = matRes.body()!!.data
-                val quizzes = quizRes.body()?.data.orEmpty()
-                renderItems(materials, quizzes)
+                renderMaterials(materials)
             } catch (e: Exception) {
                 Toast.makeText(this@SubtopicsActivity, "Gagal memuat materi: ${e.message}", Toast.LENGTH_LONG).show()
             }
         }
     }
 
-    private fun renderItems(materials: List<Material>, quizzes: List<Quiz>) {
+    private fun renderMaterials(materials: List<Material>) {
         dynamicViews.forEach { subtopicsContainer.removeView(it) }
         dynamicViews.clear()
 
@@ -141,23 +131,10 @@ class SubtopicsActivity : AppCompatActivity() {
             dynamicViews.add(card)
         }
 
-        quizzes.forEach { quiz ->
-            val durasi = quiz.duration?.let { "$it mnt" } ?: "Tanpa batas waktu"
-            val soalCount = quiz.questionsCount ?: 0
+        if (materials.isEmpty()) {
             val card = buildSubtopicCard(
-                titleText = quiz.title,
-                subtitleText = "Kuis · $soalCount soal · $durasi · KKM ${quiz.passingScore}"
-            ) {
-                openQuiz(quiz)
-            }
-            subtopicsContainer.addView(card)
-            dynamicViews.add(card)
-        }
-
-        if (materials.isEmpty() && quizzes.isEmpty()) {
-            val card = buildSubtopicCard(
-                titleText = "Belum ada submateri",
-                subtitleText = "Materi atau kuis belum tersedia untuk $subjectName ($categoryName)"
+                titleText = "Belum ada materi",
+                subtitleText = "Materi belum tersedia untuk $subjectName ($categoryName)"
             ) {}
             subtopicsContainer.addView(card)
             dynamicViews.add(card)
@@ -220,15 +197,6 @@ class SubtopicsActivity : AppCompatActivity() {
             putExtra("CATEGORY_NAME", material.category?.name ?: categoryName)
             putExtra("SUBJECT_ID", material.subjectId)
             putExtra("SUBJECT_NAME", material.subject?.name ?: subjectName)
-        })
-    }
-
-    private fun openQuiz(quiz: Quiz) {
-        startActivity(Intent(this, QuestionBankActivity::class.java).apply {
-            putExtra("SUBJECT_ID", subjectId)
-            putExtra("SUBJECT_NAME", subjectName)
-            putExtra("QUIZ_ID", quiz.id)
-            putExtra("MATERIAL_TITLE", quiz.title)
         })
     }
 

@@ -62,7 +62,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Daftar submateri"
+                android:text="Daftar materi"
                 android:fontFamily="@font/poppins_bold"
                 android:textColor="#202127"
                 android:textSize="24sp"
