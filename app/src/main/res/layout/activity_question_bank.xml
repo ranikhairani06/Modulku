@@ -19,7 +19,8 @@
             android:orientation="vertical"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:paddingTop="16dp">
+            android:paddingTop="16dp"
+            android:paddingBottom="24dp">
 
             <!-- HEADER -->
             <LinearLayout
@@ -71,7 +72,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Pilih paket latihan submateri ini."
+                android:text="Pilih paket latihan materi ini."
                 android:textSize="16sp"
                 android:fontFamily="@font/poppins_regular"
                 android:textColor="#202127"
@@ -81,7 +82,8 @@
             <LinearLayout
                 android:id="@+id/cardPackageTemplate"
                 android:layout_width="match_parent"
-                android:layout_height="144dp"
+                android:layout_height="wrap_content"
+                android:minHeight="144dp"
                 android:orientation="vertical"
                 android:gravity="center_vertical"
                 android:padding="16dp"

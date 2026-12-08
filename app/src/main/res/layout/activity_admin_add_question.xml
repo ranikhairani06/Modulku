@@ -108,7 +108,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:fontFamily="@font/poppins_semibold"
-                    android:text="Submateri *"
+                    android:text="Materi *"
                     android:textColor="#202127"
                     android:textSize="16sp" />
 
@@ -119,7 +119,7 @@
                     android:layout_marginTop="4dp"
                     android:background="@drawable/bg_question_input"
                     android:fontFamily="@font/poppins_regular"
-                    android:hint="Masukkan submateri"
+                    android:hint="Masukkan materi"
                     android:inputType="textCapSentences"
                     android:paddingHorizontal="15dp"
                     android:textColor="#202127"

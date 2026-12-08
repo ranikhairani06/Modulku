@@ -386,7 +386,7 @@ class AdminQuestionBankActivity : AppCompatActivity() {
             setText(quiz.title)
         }
         val etDesc = EditText(this).apply {
-            hint = "Submateri / Deskripsi"
+            hint = "Materi / Deskripsi"
             setText(quiz.description?.takeIf { it.isNotBlank() } ?: materialTitle)
             if (materialTitle.isNotEmpty()) {
                 isEnabled = false

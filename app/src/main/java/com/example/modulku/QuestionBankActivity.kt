@@ -167,11 +167,12 @@ class QuestionBankActivity : AppCompatActivity() {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = dp(144)
             setPadding(dp(16), dp(16), dp(16), dp(16))
             background = getDrawable(R.drawable.bg_home_card)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
-                dp(144)
+                LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply { topMargin = dp(16) }
         }
 
