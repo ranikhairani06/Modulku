@@ -149,72 +149,30 @@
 
             </LinearLayout>
 
-            <!-- KARTU LOGOUT -->
-            <LinearLayout
+            <!-- TOMBOL KELUAR -->
+            <TextView
+                android:id="@+id/btnLogout"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="24dp"
+                android:gravity="center"
+                android:text="Keluar akun"
+                android:textColor="#FF2929"
+                android:textSize="14sp"
+                android:fontFamily="@font/poppins_semibold"
+                android:background="@drawable/bg_profile_logout"
+                android:clickable="true"
+                android:focusable="true" />
+
+            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp"
-                android:background="@drawable/bg_home_card"
-                android:layout_marginTop="16dp">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Keluar dari ModulKu?"
-                    android:textSize="16sp"
-                    android:fontFamily="@font/poppins_semibold"
-                    android:textColor="#202127" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Sesi dan cache akun ini akan dihapus dari perangkat. Kamu akan kembali ke halaman login."
-                    android:textSize="15sp"
-                    android:fontFamily="@font/poppins_regular"
-                    android:textColor="#202127"
-                    android:lineSpacingExtra="3dp"
-                    android:layout_marginTop="16dp" />
-
-                <!-- TOMBOL BATAL DAN KELUAR -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:orientation="horizontal"
-                    android:layout_marginTop="16dp">
-
-                    <TextView
-                        android:id="@+id/btnCancelLogout"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="1"
-                        android:gravity="center"
-                        android:text="Batal"
-                        android:textSize="16sp"
-                        android:fontFamily="@font/poppins_semibold"
-                        android:textColor="#C62828"
-                        android:background="@drawable/bg_result_outline"
-                        android:clickable="true"
-                        android:focusable="true" />
-
-                    <TextView
-                        android:id="@+id/btnConfirmLogout"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="1"
-                        android:layout_marginStart="8dp"
-                        android:gravity="center"
-                        android:text="Ya, keluar"
-                        android:textSize="16sp"
-                        android:fontFamily="@font/poppins_semibold"
-                        android:textColor="#FFFFFF"
-                        android:background="@drawable/bg_logout_button"
-                        android:clickable="true"
-                        android:focusable="true" />
-
-                </LinearLayout>
-
-            </LinearLayout>
+                android:text="Saat keluar, sesi dan cache akun di perangkat ini akan dihapus."
+                android:textColor="#555967"
+                android:textSize="11sp"
+                android:fontFamily="@font/poppins_regular"
+                android:lineSpacingExtra="4dp"
+                android:layout_marginTop="8dp" />
 
         </LinearLayout>
 

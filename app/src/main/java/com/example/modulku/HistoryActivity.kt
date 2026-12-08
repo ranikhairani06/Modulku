@@ -26,7 +26,7 @@ class HistoryActivity : AppCompatActivity() {
     private lateinit var tvHistoryMeta: TextView
     private lateinit var tvBestScore: TextView
     private lateinit var tvHistoryDate: TextView
-    private lateinit var btnPracticeAgain: View
+    private lateinit var btnPracticeAgain: TextView
 
     private val extraCards = mutableListOf<View>()
 
@@ -77,9 +77,9 @@ class HistoryActivity : AppCompatActivity() {
     private fun loadHistoryFromServer() {
         lifecycleScope.launch {
             try {
-                val res = RetrofitClient.apiService.getAttempts(perPage = 50)
+                val res = RetrofitClient.apiService.getAttempts(perPage = 100)
                 if (res.isSuccessful && res.body() != null) {
-                    renderHistory(res.body()!!.data)
+                    renderHistory(selectBestAttemptsPerQuiz(res.body()!!.data))
                 } else {
                     if (ApiErrorParser.handleUnauthorizedIfNeeded(this@HistoryActivity, res)) return@launch
                     Toast.makeText(this@HistoryActivity, ApiErrorParser.parse(res), Toast.LENGTH_LONG).show()
@@ -106,6 +106,7 @@ class HistoryActivity : AppCompatActivity() {
         tvBestScore.text = "—"
         tvHistoryMeta.text = reason
         tvHistoryDate.text = "Data riwayat diambil langsung dari server"
+        btnPracticeAgain.text = "Latihan lagi"
         btnPracticeAgain.setOnClickListener {
             startActivity(Intent(this, HomeActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
@@ -131,6 +132,7 @@ class HistoryActivity : AppCompatActivity() {
         tvHistoryMeta.text = "Benar ${first.correctAnswers}/${first.totalQuestions} · ${passStatusText(first)}"
         tvHistoryDate.text = "${formatDate(first.completedAt ?: first.startedAt)} · ${attemptStatusText(first.status)}"
         cardHistoryTemplate.setOnClickListener { openResult(first) }
+        btnPracticeAgain.text = if (first.status == "in_progress") "Lanjutkan kuis" else "Latihan lagi"
         btnPracticeAgain.setOnClickListener { openRetry(first) }
 
         items.drop(1).forEach { item ->
@@ -138,6 +140,24 @@ class HistoryActivity : AppCompatActivity() {
             historyListContainer.addView(card)
             extraCards.add(card)
         }
+    }
+
+    private fun selectBestAttemptsPerQuiz(items: List<QuizAttempt>): List<QuizAttempt> {
+        return items
+            .groupBy { it.quizId }
+            .values
+            .mapNotNull { attempts ->
+                val completed = attempts.filter { it.status == "completed" }
+                val candidates = completed.ifEmpty { attempts }
+                candidates.maxWithOrNull(
+                    compareBy<QuizAttempt>(
+                        { it.scoreValue },
+                        { it.correctAnswers },
+                        { it.completedAt ?: it.startedAt ?: "" },
+                        { it.id }
+                    )
+                )
+            }
     }
 
     private fun buildHistoryCard(item: QuizAttempt): View {

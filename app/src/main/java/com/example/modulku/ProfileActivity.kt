@@ -68,11 +68,7 @@ class ProfileActivity : AppCompatActivity() {
         tvStudentAvatar.setOnClickListener { showAccountActionsDialog() }
         tvStudentClass.setOnClickListener { showProgressDetailDialog() }
 
-        findViewById<View>(R.id.btnCancelLogout).setOnClickListener {
-            // Tetap di halaman profil
-        }
-
-        findViewById<View>(R.id.btnConfirmLogout).setOnClickListener {
+        findViewById<View>(R.id.btnLogout).setOnClickListener {
             showLogoutConfirmation()
         }
 

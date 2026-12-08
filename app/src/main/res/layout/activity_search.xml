@@ -3,7 +3,9 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#EEF0F5">
+    android:background="#EEF0F5"
+    android:focusable="true"
+    android:focusableInTouchMode="true">
 
     <!-- Konten utama -->
     <ScrollView
@@ -82,7 +84,7 @@
                 android:background="@drawable/bg_input"
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp"
-                android:text="Persamaan kuadrat"
+
                 android:textSize="15sp"
                 android:fontFamily="@font/poppins_regular"
                 android:textColor="#202127"
