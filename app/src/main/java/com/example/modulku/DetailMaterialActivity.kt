@@ -2,7 +2,6 @@ package com.example.modulku
 
 import android.content.Intent
 import android.graphics.Color
-import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
@@ -12,6 +11,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.modulku.data.local.LastOpenedMaterial
+import com.example.modulku.data.local.OfflineMediaCache
 import com.example.modulku.data.local.SessionGuard
 import com.example.modulku.data.local.SessionManager
 import com.example.modulku.data.model.Material
@@ -29,7 +29,7 @@ class DetailMaterialActivity : AppCompatActivity() {
     private lateinit var layoutMediaButtons: View
     private lateinit var btnPDF: View
     private lateinit var btnVideo: View
-    private lateinit var tvMediaNote: View
+    private lateinit var tvMediaNote: TextView
 
     private var materialId = -1
     private var categoryId = -1
@@ -77,6 +77,12 @@ class DetailMaterialActivity : AppCompatActivity() {
         btnVideo = findViewById(R.id.btnVideo)
         tvMediaNote = findViewById(R.id.tvMediaNote)
 
+        if (materialId > 0) {
+            OfflineMediaCache.getMaterialDetail(this, materialId)?.let { cached ->
+                applyMaterialData(cached)
+            }
+        }
+
         bindMaterialContent()
 
         tvMaterialTitle.setOnClickListener {
@@ -88,7 +94,7 @@ class DetailMaterialActivity : AppCompatActivity() {
         btnPDF.setOnClickListener {
             val resolved = resolveCurrentMediaState().pdfUrl
             if (resolved != null) {
-                openExternalUrl(resolved)
+                openInAppPdf(resolved)
             } else {
                 Toast.makeText(this, "Tidak ada file PDF untuk materi ini.", Toast.LENGTH_SHORT).show()
             }
@@ -97,7 +103,7 @@ class DetailMaterialActivity : AppCompatActivity() {
         btnVideo.setOnClickListener {
             val resolved = resolveCurrentMediaState().videoUrl
             if (resolved != null) {
-                openExternalUrl(resolved)
+                openInAppVideo(resolved)
             } else {
                 Toast.makeText(this, "Tidak ada file video untuk materi ini.", Toast.LENGTH_SHORT).show()
             }
@@ -120,7 +126,8 @@ class DetailMaterialActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        SessionGuard.ensureSiswa(this)
+        if (!SessionGuard.ensureSiswa(this)) return
+        bindMaterialContent()
     }
 
     private fun resolveCurrentMediaState(): MaterialMediaState {
@@ -147,6 +154,8 @@ class DetailMaterialActivity : AppCompatActivity() {
 
         btnPDF.visibility = if (mediaState.hasPdf) View.VISIBLE else View.GONE
         btnVideo.visibility = if (mediaState.hasVideo) View.VISIBLE else View.GONE
+
+        tvMediaNote.text = buildMediaOfflineNote(mediaState)
 
         (btnVideo.layoutParams as? ViewGroup.MarginLayoutParams)?.let { params ->
             val desiredMarginStart = if (mediaState.hasPdf && mediaState.hasVideo) {
@@ -188,24 +197,56 @@ class DetailMaterialActivity : AppCompatActivity() {
         tvMaterialBody.text = bodyText
     }
 
+    private fun applyMaterialData(m: Material) {
+        currentMaterial = m
+        materialTitle = m.title
+        materialDescription = m.description
+        materialContent = m.content
+        pdfUrl = m.pdfUrl ?: m.pdfFullUrl
+        videoUrl = m.videoUrl ?: m.videoFullUrl
+        categoryId = m.categoryId
+        categoryName = m.category?.name ?: categoryName
+        subjectId = m.subjectId
+        subjectName = m.subject?.name ?: subjectName
+        isCompleted = m.isCompleted == true
+        isBookmarked = m.isBookmarked == true
+    }
+
+    private fun buildMediaOfflineNote(mediaState: MaterialMediaState): String {
+        val statusParts = mutableListOf<String>()
+        if (mediaState.hasPdf) {
+            if (OfflineMediaCache.isPdfCached(this, mediaState.pdfUrl)) {
+                statusParts.add("PDF tersimpan offline")
+            } else {
+                statusParts.add("PDF otomatis tersimpan saat dibuka online")
+            }
+        }
+        if (mediaState.hasVideo) {
+            val url = mediaState.videoUrl
+            when {
+                OfflineMediaCache.isYouTubeUrl(url) ->
+                    statusParts.add("Video eksternal memerlukan internet")
+                OfflineMediaCache.isVideoCached(this, url) ->
+                    statusParts.add("Video tersimpan offline")
+                else ->
+                    statusParts.add("Video otomatis tersimpan saat diputar online")
+            }
+        }
+        return if (statusParts.isEmpty()) {
+            "Tersimpan otomatis saat dibuka online. Video eksternal memerlukan internet."
+        } else {
+            statusParts.joinToString(" · ")
+        }
+    }
+
     private fun loadMaterialDetailAndMarkComplete() {
         lifecycleScope.launch {
             try {
                 val res = RetrofitClient.apiService.getMaterialDetail(materialId)
                 if (res.isSuccessful && res.body() != null) {
                     val m = res.body()!!.data
-                    currentMaterial = m
-                    materialTitle = m.title
-                    materialDescription = m.description
-                    materialContent = m.content
-                    pdfUrl = m.pdfUrl ?: m.pdfFullUrl
-                    videoUrl = m.videoUrl ?: m.videoFullUrl
-                    categoryId = m.categoryId
-                    categoryName = m.category?.name ?: categoryName
-                    subjectId = m.subjectId
-                    subjectName = m.subject?.name ?: subjectName
-                    isCompleted = m.isCompleted == true
-                    isBookmarked = m.isBookmarked == true
+                    applyMaterialData(m)
+                    OfflineMediaCache.saveMaterialDetail(this@DetailMaterialActivity, m)
 
                     SessionManager.saveLastOpenedMaterial(
                         LastOpenedMaterial(
@@ -234,14 +275,28 @@ class DetailMaterialActivity : AppCompatActivity() {
                     bindMaterialContent()
                 } else {
                     if (ApiErrorParser.handleUnauthorizedIfNeeded(this@DetailMaterialActivity, res)) return@launch
-                    Toast.makeText(this@DetailMaterialActivity, ApiErrorParser.parse(res), Toast.LENGTH_LONG).show()
+                    if (currentMaterial == null) {
+                        Toast.makeText(this@DetailMaterialActivity, ApiErrorParser.parse(res), Toast.LENGTH_LONG).show()
+                    }
                 }
             } catch (e: Exception) {
-                Toast.makeText(
-                    this@DetailMaterialActivity,
-                    "Gagal memuat detail materi: ${e.message}",
-                    Toast.LENGTH_LONG
-                ).show()
+                val hasOfflineFallback = currentMaterial != null ||
+                    !materialContent.isNullOrBlank() ||
+                    resolveCurrentMediaState().hasAnyMedia
+                if (hasOfflineFallback) {
+                    bindMaterialContent()
+                    Toast.makeText(
+                        this@DetailMaterialActivity,
+                        "Mode offline: menampilkan data materi tersimpan.",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                } else {
+                    Toast.makeText(
+                        this@DetailMaterialActivity,
+                        "Gagal memuat detail materi: ${e.message}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
             }
         }
     }
@@ -339,12 +394,18 @@ class DetailMaterialActivity : AppCompatActivity() {
         }
     }
 
-    private fun openExternalUrl(url: String) {
-        runCatching {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-        }.onFailure {
-            Toast.makeText(this, "Tidak dapat membuka tautan: $url", Toast.LENGTH_LONG).show()
-        }
+    private fun openInAppPdf(url: String) {
+        startActivity(Intent(this, PdfViewerActivity::class.java).apply {
+            putExtra(PdfViewerActivity.EXTRA_PDF_URL, url)
+            putExtra(PdfViewerActivity.EXTRA_TITLE, materialTitle)
+        })
+    }
+
+    private fun openInAppVideo(url: String) {
+        startActivity(Intent(this, VideoPlayerActivity::class.java).apply {
+            putExtra(VideoPlayerActivity.EXTRA_VIDEO_URL, url)
+            putExtra(VideoPlayerActivity.EXTRA_TITLE, materialTitle)
+        })
     }
 
     internal data class MaterialMediaState(

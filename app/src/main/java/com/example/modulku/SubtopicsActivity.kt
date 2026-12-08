@@ -11,6 +11,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.res.ResourcesCompat
 import androidx.lifecycle.lifecycleScope
+import com.example.modulku.data.local.OfflineMediaCache
 import com.example.modulku.data.local.SessionGuard
 import com.example.modulku.data.model.Material
 import com.example.modulku.data.remote.ApiErrorParser
@@ -97,9 +98,29 @@ class SubtopicsActivity : AppCompatActivity() {
                 }
 
                 val materials = matRes.body()!!.data
+                OfflineMediaCache.saveMaterialsList(
+                    this@SubtopicsActivity,
+                    categoryId,
+                    subjectId,
+                    materials
+                )
                 renderMaterials(materials)
             } catch (e: Exception) {
-                Toast.makeText(this@SubtopicsActivity, "Gagal memuat materi: ${e.message}", Toast.LENGTH_LONG).show()
+                val cached = OfflineMediaCache.getMaterialsList(
+                    this@SubtopicsActivity,
+                    categoryId,
+                    subjectId
+                )
+                if (cached.isNotEmpty()) {
+                    renderMaterials(cached)
+                    Toast.makeText(
+                        this@SubtopicsActivity,
+                        "Mode offline: menampilkan daftar materi tersimpan.",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                } else {
+                    Toast.makeText(this@SubtopicsActivity, "Gagal memuat materi: ${e.message}", Toast.LENGTH_LONG).show()
+                }
             }
         }
     }

@@ -36,6 +36,9 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.recyclerview)
+    implementation(libs.androidx.media3.exoplayer)
+    implementation(libs.androidx.media3.ui)
     implementation(libs.material)
     // Retrofit untuk komunikasi dengan API
     implementation("com.squareup.retrofit2:retrofit:2.11.0")

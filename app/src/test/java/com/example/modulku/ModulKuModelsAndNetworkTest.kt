@@ -1,5 +1,6 @@
 package com.example.modulku
 
+import com.example.modulku.data.local.OfflineMediaCache
 import com.example.modulku.data.local.SessionManager
 import com.example.modulku.data.model.AdminDashboardResponse
 import com.example.modulku.data.model.Category
@@ -514,5 +515,33 @@ class ModulKuModelsAndNetworkTest {
         assertFalse(SessionManager.isSessionValid(null, expiresAt, loginTime))
         assertFalse(SessionManager.isSessionValid("   ", expiresAt, loginTime))
         assertFalse(SessionManager.isSessionValid("1|token", 0L, loginTime))
+    }
+
+    @Test
+    fun offlineMediaCache_generatesDeterministicFilenamesAndDetectsYouTubeUrls() {
+        val pdfUrl = "${RetrofitClient.SERVER_ORIGIN}/storage/materials/pdfs/abc123.pdf"
+        val pdfName1 = OfflineMediaCache.cacheFileNameForPdf(pdfUrl)
+        val pdfName2 = OfflineMediaCache.cacheFileNameForPdf("  $pdfUrl  ")
+        assertEquals(pdfName1, pdfName2)
+        assertTrue(pdfName1.endsWith(".pdf"))
+        assertEquals(68, pdfName1.length) // 64 hex chars + ".pdf"
+
+        val mp4Name = OfflineMediaCache.cacheFileNameForVideo("${RetrofitClient.SERVER_ORIGIN}/storage/materials/videos/clip.mp4")
+        val webmName = OfflineMediaCache.cacheFileNameForVideo("${RetrofitClient.SERVER_ORIGIN}/storage/materials/videos/clip.WEBM")
+        val unknownExtName = OfflineMediaCache.cacheFileNameForVideo("https://example.com/stream?id=9")
+        assertTrue(mp4Name.endsWith(".mp4"))
+        assertTrue(webmName.endsWith(".webm"))
+        assertTrue(unknownExtName.endsWith(".mp4"))
+
+        // YouTube URL detection
+        assertEquals("dQw4w9WgXcQ", OfflineMediaCache.extractYouTubeVideoId("https://www.youtube.com/watch?v=dQw4w9WgXcQ"))
+        assertEquals("dQw4w9WgXcQ", OfflineMediaCache.extractYouTubeVideoId("https://youtu.be/dQw4w9WgXcQ?t=12"))
+        assertEquals("dQw4w9WgXcQ", OfflineMediaCache.extractYouTubeVideoId("https://m.youtube.com/shorts/dQw4w9WgXcQ"))
+        assertEquals("dQw4w9WgXcQ", OfflineMediaCache.extractYouTubeVideoId("https://www.youtube.com/embed/dQw4w9WgXcQ"))
+        assertTrue(OfflineMediaCache.isYouTubeUrl("https://youtu.be/dQw4w9WgXcQ"))
+
+        // Direct storage video is not YouTube
+        assertNull(OfflineMediaCache.extractYouTubeVideoId("${RetrofitClient.SERVER_ORIGIN}/storage/materials/videos/clip.mp4"))
+        assertFalse(OfflineMediaCache.isYouTubeUrl("${RetrofitClient.SERVER_ORIGIN}/storage/materials/videos/clip.mp4"))
     }
 }
