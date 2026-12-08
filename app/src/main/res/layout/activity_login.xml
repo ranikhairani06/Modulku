@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#EEF0F5"
+    android:fillViewport="true"
+    android:clipToPadding="false">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="24dp">
+
+        <!-- Logo ModulKu -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <FrameLayout
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/logo_modulku">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:text="m"
+                    android:textColor="#FFFFFF"
+                    android:textSize="28sp"
+                    android:textStyle="bold"
+                    android:gravity="center"
+                    android:includeFontPadding="false" />
+
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ModulKu"
+                android:fontFamily="@font/poppins_bold"
+                android:textColor="#4058E5"
+                android:textSize="24sp"
+                android:textStyle="bold"
+                android:layout_marginStart="8dp" />
+
+        </LinearLayout>
+
+        <!-- Sapaan -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Selamat datang 👋"
+            android:fontFamily="@font/poppins_bold"
+            android:textColor="#202127"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:layout_marginTop="10dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Masuk untuk melanjutkan belajar."
+            android:fontFamily="@font/poppins_regular"
+            android:textColor="#252630"
+            android:textSize="16sp"
+            android:layout_marginTop="10dp" />
+
+        <!-- Pilihan peran -->
+        <LinearLayout
+            android:id="@+id/roleContainer"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:padding="4dp"
+            android:background="@drawable/bg_role_container"
+            android:layout_marginTop="18dp">
+
+            <TextView
+                android:id="@+id/tvSiswa"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="Siswa"
+                android:fontFamily="@font/poppins_semibold"
+                android:textColor="#4058E5"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:background="@drawable/bg_role_selected"
+                android:clickable="true"
+                android:focusable="true" />
+
+            <TextView
+                android:id="@+id/tvAdmin"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="Admin"
+                android:fontFamily="@font/poppins_semibold"
+                android:textColor="#555965"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:clickable="true"
+                android:focusable="true" />
+
+        </LinearLayout>
+
+        <!-- Label NISN -->
+        <TextView
+            android:id="@+id/tvUsernameLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="NISN"
+            android:fontFamily="@font/poppins_semibold"
+            android:textColor="#22232A"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:layout_marginTop="18dp"
+            android:layout_marginBottom="8dp" />
+
+        <EditText
+            android:id="@+id/etUsername"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:fontFamily="@font/poppins_regular"
+            android:background="@drawable/bg_input"
+            android:hint="Masukkan NISN"
+            android:inputType="number"
+            android:singleLine="true"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:textColor="#252630"
+            android:textColorHint="#858995"
+            android:textSize="14sp" />
+
+        <!-- Label Password -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Password"
+            android:fontFamily="@font/poppins_semibold"
+            android:textColor="#22232A"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:layout_marginTop="18dp"
+            android:layout_marginBottom="8dp" />
+
+        <EditText
+            android:id="@+id/etPassword"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:fontFamily="@font/poppins_regular"
+            android:background="@drawable/bg_input"
+            android:hint="Masukkan password"
+            android:inputType="textPassword"
+            android:singleLine="true"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:textColor="#252630"
+            android:textColorHint="#858995"
+            android:textSize="14sp" />
+
+        <!-- Tombol Masuk -->
+        <Button
+            android:id="@+id/btnLogin"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:fontFamily="@font/poppins_semibold"
+            android:text="Masuk"
+            android:textAllCaps="false"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#4058E5"
+            android:stateListAnimator="@null"
+            android:layout_marginTop="16dp" />
+
+        <TextView
+            android:id="@+id/tvForgotPassword"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Lupa password? Hubungi admin sekolah"
+            android:fontFamily="@font/poppins_semibold"
+            android:textColor="#4058E5"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:layout_marginTop="18dp" />
+
+    </LinearLayout>
+
+</ScrollView>

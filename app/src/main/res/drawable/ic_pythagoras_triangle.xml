@@ -1,0 +1,23 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="150dp"
+    android:height="110dp"
+    android:viewportWidth="150"
+    android:viewportHeight="110">
+
+    <!-- Garis segitiga -->
+    <path
+        android:pathData="M20,10 L20,95 L130,95 Z"
+        android:strokeColor="#4058E5"
+        android:strokeWidth="3"
+        android:strokeLineCap="square"
+        android:strokeLineJoin="miter"
+        android:fillColor="@android:color/transparent" />
+
+    <!-- Tanda sudut siku-siku -->
+    <path
+        android:pathData="M20,76 L39,76 L39,95"
+        android:strokeColor="#4058E5"
+        android:strokeWidth="2"
+        android:fillColor="@android:color/transparent" />
+
+</vector>

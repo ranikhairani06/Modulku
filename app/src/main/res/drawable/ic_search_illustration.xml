@@ -1,0 +1,27 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="160dp"
+    android:viewportWidth="160"
+    android:viewportHeight="160">
+
+    <!-- Lingkaran kaca pembesar -->
+    <path
+        android:pathData="M56,76 A34,34 0,1 0,124 76 A34,34 0,1 0,56 76"
+        android:strokeColor="#4058E5"
+        android:strokeWidth="8"
+        android:fillColor="@android:color/transparent" />
+
+    <!-- Gagang kaca pembesar -->
+    <path
+        android:pathData="M112,108 L145,141"
+        android:strokeColor="#4058E5"
+        android:strokeWidth="8"
+        android:strokeLineCap="round"
+        android:fillColor="@android:color/transparent" />
+
+    <!-- Titik dekorasi kuning -->
+    <path
+        android:pathData="M143,22 A8,8 0,1 0,159 22 A8,8 0,1 0,143 22"
+        android:fillColor="#FFC943" />
+
+</vector>

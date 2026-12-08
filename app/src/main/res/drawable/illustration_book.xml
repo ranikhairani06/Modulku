@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="240dp"
+    android:height="240dp"
+    android:viewportWidth="240"
+    android:viewportHeight="240">
+
+    <!-- Lingkaran latar -->
+    <path
+        android:fillColor="#E7EBFF"
+        android:pathData="M120,8 A112,112 0,1 0,120 232 A112,112 0,1 0,120 8 Z" />
+
+    <!-- Hiasan kuning -->
+    <path
+        android:fillColor="#FFC943"
+        android:pathData="M201,39 A8,8 0,1 0,217 39 A8,8 0,1 0,201 39" />
+
+    <path
+        android:fillColor="#4058E5"
+        android:pathData="M22,53 L38,53 L38,57 L22,57 Z M28,47 L32,47 L32,63 L28,63 Z" />
+
+    <!-- Bayangan buku -->
+    <path
+        android:fillColor="#FFC943"
+        android:pathData="M43,145 Q79,135 120,157 Q161,135 197,145 L197,176 Q161,168 120,190 Q79,168 43,176 Z" />
+
+    <!-- Halaman kiri -->
+    <path
+        android:fillColor="#4058E5"
+        android:pathData="M38,68 Q78,55 120,84 L120,168 Q80,141 38,155 Z" />
+
+    <!-- Halaman kanan -->
+    <path
+        android:fillColor="#4058E5"
+        android:pathData="M120,84 Q162,55 202,68 L202,155 Q160,141 120,168 Z" />
+
+    <!-- Garis halaman kiri -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M49,103 L94,112 L94,115 L49,106 Z M49,119 L94,128 L94,131 L49,122 Z" />
+
+    <!-- Garis halaman kanan -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M146,112 L191,103 L191,106 L146,115 Z M146,128 L191,119 L191,122 L146,131 Z" />
+
+    <!-- Lipatan tengah -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M118,88 L122,88 L122,157 L118,157 Z" />
+
+</vector>

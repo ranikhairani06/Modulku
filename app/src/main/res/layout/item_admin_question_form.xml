@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_home_card"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <!-- Tombol Hapus -->
+    <ImageView
+        android:id="@+id/btnDeleteQuestion"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_gravity="end"
+        android:src="@drawable/ic_delete_trash"
+        android:contentDescription="Hapus pertanyaan" />
+
+    <!-- Nomor Pertanyaan -->
+    <TextView
+        android:id="@+id/tvQuestionNumber"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:fontFamily="@font/poppins_semibold"
+        android:text="Pertanyaan 1"
+        android:textColor="#202127"
+        android:textSize="16sp" />
+
+    <!-- Pertanyaan -->
+    <EditText
+        android:id="@+id/etQuestion"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/bg_question_input"
+        android:fontFamily="@font/poppins_regular"
+        android:gravity="top|start"
+        android:hint="Masukkan pertanyaan"
+        android:inputType="textCapSentences|textMultiLine"
+        android:padding="12dp"
+        android:textColor="#202127"
+        android:textColorHint="#999999"
+        android:textSize="16sp" />
+
+    <!-- Opsi A -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:fontFamily="@font/poppins_semibold"
+        android:text="Opsi A *"
+        android:textColor="#202127"
+        android:textSize="16sp" />
+
+    <EditText
+        android:id="@+id/etOptionA"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/bg_question_input"
+        android:fontFamily="@font/poppins_regular"
+        android:hint="Opsi A"
+        android:paddingHorizontal="15dp"
+        android:textColor="#202127"
+        android:textColorHint="#999999"
+        android:textSize="16sp" />
+
+    <!-- Opsi B -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:fontFamily="@font/poppins_semibold"
+        android:text="Opsi B *"
+        android:textColor="#202127"
+        android:textSize="16sp" />
+
+    <EditText
+        android:id="@+id/etOptionB"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/bg_question_input"
+        android:fontFamily="@font/poppins_regular"
+        android:hint="Opsi B"
+        android:paddingHorizontal="15dp"
+        android:textColor="#202127"
+        android:textColorHint="#999999"
+        android:textSize="16sp" />
+
+    <!-- Opsi C -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:fontFamily="@font/poppins_semibold"
+        android:text="Opsi C *"
+        android:textColor="#202127"
+        android:textSize="16sp" />
+
+    <EditText
+        android:id="@+id/etOptionC"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/bg_question_input"
+        android:fontFamily="@font/poppins_regular"
+        android:hint="Opsi C"
+        android:paddingHorizontal="15dp"
+        android:textColor="#202127"
+        android:textColorHint="#999999"
+        android:textSize="16sp" />
+
+    <!-- Opsi D -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:fontFamily="@font/poppins_semibold"
+        android:text="Opsi D *"
+        android:textColor="#202127"
+        android:textSize="16sp" />
+
+    <EditText
+        android:id="@+id/etOptionD"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/bg_question_input"
+        android:fontFamily="@font/poppins_regular"
+        android:hint="Opsi D"
+        android:paddingHorizontal="15dp"
+        android:textColor="#202127"
+        android:textColorHint="#999999"
+        android:textSize="16sp" />
+
+    <!-- Jawaban Benar -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:fontFamily="@font/poppins_semibold"
+        android:text="Jawaban benar *"
+        android:textColor="#202127"
+        android:textSize="16sp" />
+
+    <EditText
+        android:id="@+id/etCorrectAnswer"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/bg_question_input"
+        android:fontFamily="@font/poppins_regular"
+        android:hint="A, B, C, atau D"
+        android:inputType="textCapCharacters"
+        android:paddingHorizontal="15dp"
+        android:textColor="#202127"
+        android:textColorHint="#999999"
+        android:textSize="16sp" />
+
+</LinearLayout>

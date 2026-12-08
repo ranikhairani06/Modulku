@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="16dp"
+    android:background="@drawable/bg_home_card"
+    android:orientation="horizontal"
+    android:padding="16dp">
+
+    <!-- Informasi Soal -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvExerciseName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/poppins_semibold"
+            android:text="Dasar Pythagoras"
+            android:textColor="#202127"
+            android:textSize="16sp" />
+
+        <TextView
+            android:id="@+id/tvSubject"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:fontFamily="@font/poppins_regular"
+            android:text="Matematika"
+            android:textColor="#555967"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/tvMaterialClass"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:fontFamily="@font/poppins_regular"
+            android:text="Teorema Pythagoras · Kelas 8"
+            android:textColor="#555967"
+            android:textSize="12sp" />
+
+    </LinearLayout>
+
+    <!-- Tombol Edit -->
+    <TextView
+        android:id="@+id/btnEdit"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_marginStart="8dp"
+        android:gravity="center"
+        android:text="♧"
+        android:textColor="#4058E5"
+        android:textSize="24sp" />
+
+    <!-- Tombol Hapus -->
+    <ImageView
+        android:id="@+id/btnDelete"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:padding="6dp"
+        android:scaleType="centerInside"
+        android:src="@drawable/ic_delete_trash"
+        android:clickable="true"
+        android:focusable="true"
+        android:contentDescription="Hapus latihan soal" />
+
+</LinearLayout>
