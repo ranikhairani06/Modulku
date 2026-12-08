@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
+import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -17,6 +18,7 @@ import com.example.modulku.data.local.SessionGuard
 import com.example.modulku.data.model.Material
 import com.example.modulku.data.remote.ApiErrorParser
 import com.example.modulku.data.remote.RetrofitClient
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -27,6 +29,7 @@ class SearchActivity : AppCompatActivity() {
     private var searchJob: Job? = null
 
     private lateinit var searchInput: EditText
+    private lateinit var searchIllustration: View
     private lateinit var emptyLayout: LinearLayout
     private lateinit var foundLayout: LinearLayout
     private lateinit var resultText: TextView
@@ -46,6 +49,7 @@ class SearchActivity : AppCompatActivity() {
         setContentView(R.layout.activity_search)
 
         searchInput = findViewById(R.id.etSearchMaterial)
+        searchIllustration = findViewById(R.id.layoutSearchIllustration)
         emptyLayout = findViewById(R.id.layoutEmpty)
         foundLayout = findViewById(R.id.layoutFound)
         resultText = findViewById(R.id.tvSearchResult)
@@ -87,6 +91,15 @@ class SearchActivity : AppCompatActivity() {
             override fun afterTextChanged(s: Editable?) {}
         })
 
+        searchInput.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                scheduleSearch(searchInput.text.toString(), immediate = true)
+                true
+            } else {
+                false
+            }
+        }
+
         findViewById<View>(R.id.navBeranda).setOnClickListener {
             startActivity(Intent(this, HomeActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
@@ -108,18 +121,24 @@ class SearchActivity : AppCompatActivity() {
         SessionGuard.ensureSiswa(this)
     }
 
-    private fun scheduleSearch(keyword: String) {
+    private fun scheduleSearch(keyword: String, immediate: Boolean = false) {
         searchJob?.cancel()
         val q = keyword.trim()
         if (q.isEmpty()) {
             matchedItems = emptyList()
-            emptyLayout.visibility = View.VISIBLE
+            searchIllustration.visibility = View.VISIBLE
+            emptyLayout.visibility = View.GONE
             foundLayout.visibility = View.GONE
             return
         }
 
+        // Sembunyikan pesan "tidak ditemukan" saat pengguna masih mengetik
+        emptyLayout.visibility = View.GONE
+
         searchJob = lifecycleScope.launch {
-            delay(300)
+            if (!immediate) {
+                delay(600)
+            }
             try {
                 val res = RetrofitClient.apiService.getMaterials(
                     categoryId = categoryId.takeIf { it > 0 },
@@ -134,9 +153,11 @@ class SearchActivity : AppCompatActivity() {
 
                 matchedItems = res.body()!!.data
                 if (matchedItems.isEmpty()) {
+                    searchIllustration.visibility = View.VISIBLE
                     emptyLayout.visibility = View.VISIBLE
                     foundLayout.visibility = View.GONE
                 } else {
+                    searchIllustration.visibility = View.GONE
                     emptyLayout.visibility = View.GONE
                     foundLayout.visibility = View.VISIBLE
                     resultText.text = matchedItems.joinToString("\n") {
@@ -144,6 +165,8 @@ class SearchActivity : AppCompatActivity() {
                         "• ${it.title} ($subj)"
                     }
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Toast.makeText(
                     this@SearchActivity,
