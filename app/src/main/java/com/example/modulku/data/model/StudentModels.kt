@@ -76,7 +76,11 @@ data class SavedAnswerItem(
     @SerializedName("question_id")
     val questionId: Int,
     @SerializedName("selected_option_id")
-    val selectedOptionId: Int? = null
+    val selectedOptionId: Int? = null,
+    @SerializedName("is_correct")
+    val isCorrect: Boolean? = null,
+    @SerializedName("correct_option_id")
+    val correctOptionId: Int? = null
 )
 
 data class QuizPlayData(

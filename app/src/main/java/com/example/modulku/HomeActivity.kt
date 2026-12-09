@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -181,10 +182,11 @@ class HomeActivity : AppCompatActivity() {
             setOnClickListener { openSubjects(category) }
         }
 
-        val icon = TextView(this).apply {
-            text = "▣"
-            textSize = 22f
-            setTextColor(Color.rgb(23, 25, 31))
+        val icon = ImageView(this).apply {
+            setImageResource(R.drawable.ic_book)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            contentDescription = null
+            layoutParams = LinearLayout.LayoutParams(dp(24), dp(24))
         }
 
         val nameTv = TextView(this).apply {
@@ -197,7 +199,7 @@ class HomeActivity : AppCompatActivity() {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = dp(4) }
+            ).apply { topMargin = dp(8) }
         }
 
         card.addView(icon)

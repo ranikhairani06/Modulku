@@ -104,13 +104,13 @@
                 android:clickable="true"
                 android:focusable="true">
 
-                <TextView
+                <ImageView
                     android:layout_width="48dp"
                     android:layout_height="48dp"
-                    android:gravity="center"
-                    android:text="▣"
-                    android:textSize="24sp"
-                    android:textColor="#17191F"
+                    android:padding="12dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_book"
+                    android:contentDescription="@null"
                     android:background="@drawable/bg_subject_icon" />
 
                 <LinearLayout
@@ -160,13 +160,13 @@
                 android:clickable="true"
                 android:focusable="true">
 
-                <TextView
+                <ImageView
                     android:layout_width="48dp"
                     android:layout_height="48dp"
-                    android:gravity="center"
-                    android:text="▣"
-                    android:textSize="24sp"
-                    android:textColor="#17191F"
+                    android:padding="12dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_book"
+                    android:contentDescription="@null"
                     android:background="@drawable/bg_subject_icon" />
 
                 <LinearLayout
@@ -216,13 +216,13 @@
                 android:clickable="true"
                 android:focusable="true">
 
-                <TextView
+                <ImageView
                     android:layout_width="48dp"
                     android:layout_height="48dp"
-                    android:gravity="center"
-                    android:text="▣"
-                    android:textSize="24sp"
-                    android:textColor="#17191F"
+                    android:padding="12dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_book"
+                    android:contentDescription="@null"
                     android:background="@drawable/bg_subject_icon" />
 
                 <LinearLayout
@@ -272,13 +272,13 @@
                 android:clickable="true"
                 android:focusable="true">
 
-                <TextView
+                <ImageView
                     android:layout_width="48dp"
                     android:layout_height="48dp"
-                    android:gravity="center"
-                    android:text="▣"
-                    android:textSize="24sp"
-                    android:textColor="#17191F"
+                    android:padding="12dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_book"
+                    android:contentDescription="@null"
                     android:background="@drawable/bg_subject_icon" />
 
                 <LinearLayout
@@ -328,13 +328,13 @@
                 android:clickable="true"
                 android:focusable="true">
 
-                <TextView
+                <ImageView
                     android:layout_width="48dp"
                     android:layout_height="48dp"
-                    android:gravity="center"
-                    android:text="▣"
-                    android:textSize="24sp"
-                    android:textColor="#17191F"
+                    android:padding="12dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_book"
+                    android:contentDescription="@null"
                     android:background="@drawable/bg_subject_icon" />
 
                 <LinearLayout

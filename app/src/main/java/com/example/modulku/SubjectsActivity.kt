@@ -5,6 +5,7 @@ import android.graphics.Color
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -200,12 +201,12 @@ class SubjectsActivity : AppCompatActivity() {
             ).apply { topMargin = dp(16) }
         }
 
-        val icon = TextView(this).apply {
-            text = "▣"
-            textSize = 24f
-            gravity = Gravity.CENTER
-            setTextColor(Color.rgb(23, 25, 31))
+        val icon = ImageView(this).apply {
+            setImageResource(R.drawable.ic_book)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            setPadding(dp(12), dp(12), dp(12), dp(12))
             background = getDrawable(R.drawable.bg_subject_icon)
+            contentDescription = null
             layoutParams = LinearLayout.LayoutParams(dp(48), dp(48))
         }
 

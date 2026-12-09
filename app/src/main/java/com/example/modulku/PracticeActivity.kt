@@ -37,6 +37,8 @@ class PracticeActivity : AppCompatActivity() {
     private var examTimer: CountDownTimer? = null
 
     private val selectedOptionsMap = mutableMapOf<Int, Int>()
+    private val correctOptionIdMap = mutableMapOf<Int, Int>()
+    private val answerCorrectnessMap = mutableMapOf<Int, Boolean>()
 
     private lateinit var tvPackageName: TextView
     private lateinit var tvQuestionNumber: TextView
@@ -125,10 +127,23 @@ class PracticeActivity : AppCompatActivity() {
                     tvPackageName.text = quizTitle.uppercase()
 
                     selectedOptionsMap.clear()
+                    correctOptionIdMap.clear()
+                    answerCorrectnessMap.clear()
+                    populateCorrectOptionIds(questions)
+
                     data.savedAnswers.forEach { saved ->
                         val optId = saved.selectedOptionId
                         if (optId != null) {
                             selectedOptionsMap[saved.questionId] = optId
+                        }
+                        if (saved.correctOptionId != null) {
+                            correctOptionIdMap[saved.questionId] = saved.correctOptionId
+                        }
+                        if (saved.isCorrect != null) {
+                            answerCorrectnessMap[saved.questionId] = saved.isCorrect
+                            if (saved.isCorrect && optId != null) {
+                                correctOptionIdMap[saved.questionId] = optId
+                            }
                         }
                     }
 
@@ -148,6 +163,10 @@ class PracticeActivity : AppCompatActivity() {
                         startCountdown(remaining)
                     }
                     renderQuestion()
+
+                    if (correctOptionIdMap.size < questions.size) {
+                        loadCorrectAnswersFallback()
+                    }
                 } else {
                     if (ApiErrorParser.handleUnauthorizedIfNeeded(this@PracticeActivity, res)) return@launch
                     Toast.makeText(this@PracticeActivity, ApiErrorParser.parse(res), Toast.LENGTH_LONG).show()
@@ -200,12 +219,42 @@ class PracticeActivity : AppCompatActivity() {
         }
     }
 
+    private fun populateCorrectOptionIds(sourceQuestions: List<Question>) {
+        sourceQuestions.forEach { q ->
+            val correctOpt = q.options.orEmpty().firstOrNull { it.isCorrect == true }
+            if (correctOpt != null) {
+                correctOptionIdMap[q.id] = correctOpt.id
+            }
+        }
+    }
+
+    private fun loadCorrectAnswersFallback() {
+        if (quizId <= 0) return
+        lifecycleScope.launch {
+            val detailRes = runCatching {
+                RetrofitClient.apiService.getQuizDetail(quizId)
+            }.getOrNull() ?: return@launch
+
+            if (detailRes.isSuccessful && detailRes.body() != null) {
+                val detailQuestions = detailRes.body()!!.data.questions.orEmpty()
+                val beforeSize = correctOptionIdMap.size
+                populateCorrectOptionIds(detailQuestions)
+                if (correctOptionIdMap.size > beforeSize && questions.isNotEmpty()) {
+                    renderOptions(questions[currentIndex])
+                }
+            }
+        }
+    }
+
     private fun renderOptions(question: Question) {
         val opts = question.options.orEmpty()
         val selectedOptId = selectedOptionsMap[question.id]
-        val hasCorrectnessInfo = opts.any { it.isCorrect != null }
-        val correctIndex = opts.indexOfFirst { it.isCorrect == true }
-        val selectedIndex = opts.indexOfFirst { it.id == selectedOptId }
+        val feedback = resolveAnswerFeedback(
+            question = question,
+            selectedOptionId = selectedOptId,
+            knownCorrectOptionId = correctOptionIdMap[question.id],
+            knownIsCorrect = answerCorrectnessMap[question.id]
+        )
 
         optionIds.forEachIndexed { index, viewId ->
             val container = findViewById<LinearLayout>(viewId)
@@ -218,13 +267,15 @@ class PracticeActivity : AppCompatActivity() {
                 tvOption.text = opt.optionText
                 val isSelected = selectedOptId == opt.id
 
-                if (selectedOptId != null && hasCorrectnessInfo) {
+                if (feedback.hasFeedback) {
+                    val isCorrectOption = (feedback.correctOptionId != null && opt.id == feedback.correctOptionId) ||
+                        (isSelected && feedback.isSelectedCorrect == true)
                     when {
-                        opt.isCorrect == true -> {
+                        isCorrectOption -> {
                             container.background = createBackground("#EAF8EE", "#20A34A", 1.5f)
                             ivIcon.setImageResource(R.drawable.ic_option_correct)
                         }
-                        isSelected && opt.isCorrect == false -> {
+                        isSelected && feedback.isSelectedCorrect == false -> {
                             container.background = createBackground("#FDECEC", "#DC2626", 1.5f)
                             ivIcon.setImageResource(R.drawable.ic_option_wrong)
                         }
@@ -233,34 +284,39 @@ class PracticeActivity : AppCompatActivity() {
                             ivIcon.setImageResource(R.drawable.ic_option_empty)
                         }
                     }
+                    container.isClickable = false
+                    container.setOnClickListener(null)
                 } else {
                     styleOptionCard(container, ivIcon, isSelected)
-                }
-
-                container.setOnClickListener {
-                    selectedOptionsMap[question.id] = opt.id
-                    renderOptions(question)
-                    autosaveAnswer(question.id, opt.id)
+                    container.isClickable = true
+                    container.setOnClickListener {
+                        selectedOptionsMap[question.id] = opt.id
+                        renderOptions(question)
+                        autosaveAnswer(question.id, opt.id)
+                    }
                 }
             } else {
                 container.visibility = View.GONE
             }
         }
 
-        if (selectedOptId != null && hasCorrectnessInfo && selectedIndex >= 0) {
-            val isAnswerCorrect = opts[selectedIndex].isCorrect == true
+        if (feedback.hasFeedback && feedback.isSelectedCorrect != null) {
             layoutFeedback.visibility = View.VISIBLE
-            if (isAnswerCorrect) {
+            if (feedback.isSelectedCorrect) {
                 layoutFeedback.background = createBackground("#EAF8EE", null, 0f)
                 tvFeedbackTitle.text = "Tepat!"
                 tvFeedbackTitle.setTextColor(Color.parseColor("#20A34A"))
                 tvFeedbackDescription.text = "Jawaban kamu benar."
             } else {
-                val correctLetter = optionLetters.getOrNull(correctIndex) ?: "-"
+                val correctLetter = optionLetters.getOrNull(feedback.correctIndex)
                 layoutFeedback.background = createBackground("#FDECEC", null, 0f)
                 tvFeedbackTitle.text = "Belum tepat"
                 tvFeedbackTitle.setTextColor(Color.parseColor("#DC2626"))
-                tvFeedbackDescription.text = "Jawaban yang benar: $correctLetter."
+                tvFeedbackDescription.text = if (correctLetter != null) {
+                    "Jawaban yang benar: $correctLetter."
+                } else {
+                    "Jawaban kamu belum tepat."
+                }
             }
         } else {
             layoutFeedback.visibility = View.GONE
@@ -303,8 +359,26 @@ class PracticeActivity : AppCompatActivity() {
                 )
             }.getOrNull() ?: return@launch
 
-            if (!res.isSuccessful && ApiErrorParser.handleUnauthorizedIfNeeded(this@PracticeActivity, res)) {
+            if (!res.isSuccessful) {
+                ApiErrorParser.handleUnauthorizedIfNeeded(this@PracticeActivity, res)
                 return@launch
+            }
+
+            val saved = res.body()?.data ?: return@launch
+            var updated = false
+            if (saved.correctOptionId != null) {
+                correctOptionIdMap[questionId] = saved.correctOptionId
+                updated = true
+            }
+            if (saved.isCorrect != null) {
+                answerCorrectnessMap[questionId] = saved.isCorrect
+                if (saved.isCorrect) {
+                    correctOptionIdMap[questionId] = optionId
+                }
+                updated = true
+            }
+            if (updated && questions.getOrNull(currentIndex)?.id == questionId) {
+                renderOptions(questions[currentIndex])
             }
         }
     }
@@ -379,6 +453,52 @@ class PracticeActivity : AppCompatActivity() {
             if (!strokeColor.isNullOrBlank() && strokeWidthDp > 0f) {
                 setStroke((strokeWidthDp * density).toInt().coerceAtLeast(1), Color.parseColor(strokeColor))
             }
+        }
+    }
+
+    data class AnswerFeedbackState(
+        val hasFeedback: Boolean,
+        val isSelectedCorrect: Boolean?,
+        val correctOptionId: Int?,
+        val correctIndex: Int
+    )
+
+    companion object {
+        fun resolveAnswerFeedback(
+            question: Question,
+            selectedOptionId: Int?,
+            knownCorrectOptionId: Int? = null,
+            knownIsCorrect: Boolean? = null
+        ): AnswerFeedbackState {
+            val opts = question.options.orEmpty()
+            val correctOptionId = knownCorrectOptionId ?: opts.firstOrNull { it.isCorrect == true }?.id
+            val correctIndex = if (correctOptionId != null) {
+                opts.indexOfFirst { it.id == correctOptionId }
+            } else {
+                -1
+            }
+
+            if (selectedOptionId == null) {
+                return AnswerFeedbackState(
+                    hasFeedback = false,
+                    isSelectedCorrect = null,
+                    correctOptionId = correctOptionId,
+                    correctIndex = correctIndex
+                )
+            }
+
+            val isSelectedCorrect = when {
+                correctOptionId != null -> selectedOptionId == correctOptionId
+                knownIsCorrect != null -> knownIsCorrect
+                else -> opts.firstOrNull { it.id == selectedOptionId }?.isCorrect
+            }
+
+            return AnswerFeedbackState(
+                hasFeedback = correctOptionId != null || isSelectedCorrect != null,
+                isSelectedCorrect = isSelectedCorrect,
+                correctOptionId = correctOptionId,
+                correctIndex = correctIndex
+            )
         }
     }
 }

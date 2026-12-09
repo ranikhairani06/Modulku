@@ -11,11 +11,14 @@ import com.example.modulku.data.model.Material
 import com.example.modulku.data.model.MeResponse
 import com.example.modulku.data.model.PaginatedResponse
 import com.example.modulku.data.model.ProgressSummaryResponse
+import com.example.modulku.data.model.Question
+import com.example.modulku.data.model.QuestionOption
 import com.example.modulku.data.model.Quiz
 import com.example.modulku.data.model.QuizAttempt
 import com.example.modulku.data.model.RegisterRequest
 import com.example.modulku.data.model.ResetPasswordRequest
 import com.example.modulku.data.model.SaveAnswerRequest
+import com.example.modulku.data.model.SaveAnswerResponse
 import com.example.modulku.data.model.SiswaDashboardResponse
 import com.example.modulku.data.model.StartAttemptResponse
 import com.example.modulku.data.model.StoreCategoryRequest
@@ -543,5 +546,66 @@ class ModulKuModelsAndNetworkTest {
         // Direct storage video is not YouTube
         assertNull(OfflineMediaCache.extractYouTubeVideoId("${RetrofitClient.SERVER_ORIGIN}/storage/materials/videos/clip.mp4"))
         assertFalse(OfflineMediaCache.isYouTubeUrl("${RetrofitClient.SERVER_ORIGIN}/storage/materials/videos/clip.mp4"))
+    }
+
+    @Test
+    fun practiceActivity_resolveAnswerFeedback_handlesOptionKeyAndSaveAnswerResponse() {
+        val questionWithoutKey = Question(
+            id = 10,
+            quizId = 3,
+            questionText = "Segitiga siku-siku 6 cm dan 8 cm?",
+            questionType = "multiple_choice",
+            options = listOf(
+                QuestionOption(id = 1, questionId = 10, optionText = "6 cm", isCorrect = null, order = 1),
+                QuestionOption(id = 2, questionId = 10, optionText = "8 cm", isCorrect = null, order = 2),
+                QuestionOption(id = 3, questionId = 10, optionText = "10 cm", isCorrect = null, order = 3),
+                QuestionOption(id = 4, questionId = 10, optionText = "14 cm", isCorrect = null, order = 4)
+            )
+        )
+
+        // Tanpa info kunci jawaban dari server, belum ada feedback merah/hijau
+        val noKeyFeedback = PracticeActivity.resolveAnswerFeedback(
+            question = questionWithoutKey,
+            selectedOptionId = 2
+        )
+        assertFalse(noKeyFeedback.hasFeedback)
+        assertNull(noKeyFeedback.isSelectedCorrect)
+
+        // Dengan correctOptionId (misal dari getQuizDetail atau saveAttemptAnswer)
+        val wrongFeedback = PracticeActivity.resolveAnswerFeedback(
+            question = questionWithoutKey,
+            selectedOptionId = 2,
+            knownCorrectOptionId = 3
+        )
+        assertTrue(wrongFeedback.hasFeedback)
+        assertEquals(false, wrongFeedback.isSelectedCorrect)
+        assertEquals(3, wrongFeedback.correctOptionId)
+        assertEquals(2, wrongFeedback.correctIndex) // C
+
+        val rightFeedback = PracticeActivity.resolveAnswerFeedback(
+            question = questionWithoutKey,
+            selectedOptionId = 3,
+            knownCorrectOptionId = 3
+        )
+        assertTrue(rightFeedback.hasFeedback)
+        assertEquals(true, rightFeedback.isSelectedCorrect)
+
+        // Deserialisasi SaveAnswerResponse yang membawa is_correct & correct_option_id
+        val saveResJson = """
+            {
+              "message": "Jawaban disimpan.",
+              "data": {
+                "question_id": 10,
+                "selected_option_id": 2,
+                "is_correct": false,
+                "correct_option_id": 3
+              }
+            }
+        """.trimIndent()
+        val saveRes = gson.fromJson(saveResJson, SaveAnswerResponse::class.java)
+        assertEquals(10, saveRes.data.questionId)
+        assertEquals(2, saveRes.data.selectedOptionId)
+        assertEquals(false, saveRes.data.isCorrect)
+        assertEquals(3, saveRes.data.correctOptionId)
     }
 }

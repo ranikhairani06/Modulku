@@ -104,12 +104,12 @@ class AdminCategoryActivity : AppCompatActivity() {
                 setOnClickListener { showEditCategoryDialog(category) }
             }
 
-            val icon = TextView(this).apply {
-                text = "▣"
-                textSize = 25f
-                gravity = Gravity.CENTER
-                setTextColor(Color.rgb(32, 33, 39))
+            val icon = ImageView(this).apply {
+                setImageResource(R.drawable.ic_book)
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                setPadding(dp(12), dp(12), dp(12), dp(12))
                 background = getDrawable(R.drawable.bg_admin_icon)
+                contentDescription = null
                 layoutParams = LinearLayout.LayoutParams(dp(48), dp(48))
             }
 
